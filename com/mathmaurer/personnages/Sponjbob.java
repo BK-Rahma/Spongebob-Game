@@ -1,0 +1,126 @@
+package com.mathmaurer.personnages;
+
+import java.awt.Image;
+import javax.swing.ImageIcon;
+
+import com.mathmaurer.jeu.Main;
+import com.mathmaurer.objets.Coeur;
+import com.mathmaurer.objets.Objet;
+
+public class Sponjbob extends Personnage{
+
+
+    //**** VARIABLES ****//
+    private ImageIcon icoSponj; //* code provisoire
+	private Image imgSponj;
+    public int compteurSaut;
+    private boolean saut ;//vrai si sponjboob saute
+	private int compteurMort;
+    //**** CONSTRUCTEUR ****//
+    public Sponjbob(int x, int y) {
+        super(x, y, 61, 50);
+        //TODO Auto-generated constructor stub
+        this.icoSponj= new ImageIcon(getClass().getResource("/images/SponjbobArretGauche.png"));
+        this.imgSponj = this.icoSponj.getImage();
+        this.saut = false;
+        this.compteurSaut=0;
+		this.compteurMort=0;
+    }
+
+    //**** GETTERS ****//
+
+    public Image getImgSponj(){return imgSponj;}
+    public Boolean isSaut(){return saut;}
+
+    //**** SETTERS  ****//
+
+    public void setSaut(boolean saut){ this.saut = saut;} 
+    
+    //**** Méthode ****//
+
+    public Image saute(){
+		
+	    ImageIcon ico;
+	    Image img;
+	    String str;
+	
+		this.compteurSaut++;
+		// Mont�e du saut		
+		if(this.compteurSaut <= 40){
+			if(this.getY() > Main.scene.getHautPlafond()){this.setY(this.getY() - 4);}
+			else{this.compteurSaut = 41;}			
+			if(this.isVersDroite() == true){str = "/images/SponjbobSauteDroite.png";}
+			else{str = "/images/SponjbobSauteGauche.png";}	
+			
+		// Retomb�e du saut
+		}else if(this.getY() + this.getHauteur() < Main.scene.getySol()){this.setY(this.getY() + 1);
+			if(this.isVersDroite() == true){str = "/images/SponjbobSauteDroite.png";}
+			else{str = "/images/SponjbobSauteGauche.png";}
+			
+		// Saut termin�	
+		}else{				
+			if(this.isVersDroite() == true){str = "/images/SponjbobArretDroite.png";}
+			else{str = "/images/SponjbobArretGauche.png";}	
+			this.saut = false;
+			this.compteurSaut = 0;
+		}
+		// Affichage de l'image de mario
+		ico = new ImageIcon(getClass().getResource(str));
+		img = ico.getImage();
+		return img;
+	}
+
+	public void contact(Objet objet) {
+		// contact horizontal
+		if((super.contactAvant(objet) == true && this.isVersDroite() == true) || (super.contactArriere(objet) == true && this.isVersDroite() == false)){
+			Main.scene.setDx(0);
+		    this.setMarche(false);
+		}
+		// contact avec un objet en dessous
+        if(super.contactDessous(objet) == true && this.saut == true){ // Sponjbob saute sur un objet
+			Main.scene.setySol(objet.getY());			
+		}else if(super.contactDessous(objet) == false){ // Sponjbob tombe sur le sol initial
+			Main.scene.setySol(293); // altitude du sol initial
+			if(this.saut == false){this.setY(243);} // altitude initiale de Sponjbob
+		}
+        // contact avec un objet au-dessus
+        if(super.contactDessus(objet) == true){
+			Main.scene.setHautPlafond(objet.getY() + objet.getHauteur()); // le plafond devient le dessous de l'objet
+		}else if(super.contactDessus(objet) == false && this.saut == false){
+			Main.scene.setHautPlafond(0);// altitude du plafond initial (ciel)
+		}     
+	}
+    
+	public boolean contactPiece(Coeur piece){
+		// Le contact avec une pi�ce n'a aucune r�percussion sur Mario
+		if(this.contactArriere(piece) == true || this.contactAvant(piece) == true || this.contactDessous(piece) == true ||
+			this.contactDessus(piece) == true){
+			return true;			
+		}else{return false;}
+	}
+
+	public void contact(Personnage personnage) {		
+		if((super.contactAvant(personnage) == true) || (super.contactArriere(personnage) == true)){
+			this.setMarche(false);
+		    this.setVivant(false);
+		}else if(super.contactDessous(personnage) == true){
+			personnage.setMarche(false);
+			personnage.setVivant(false);
+		}
+    }
+	public Image meurt(){		
+		String str;
+    	ImageIcon ico;
+		Image img;	
+		
+        str = "/images/boom.png";
+        this.compteurMort++;
+        if(this.compteurMort > 100){
+        	str = "/images/SponjbobMeurt.png";
+        	this.setY(this.getY() - 1);
+        }
+		ico = new ImageIcon(getClass().getResource(str));
+		img = ico.getImage();
+		return img; 
+	} 
+}
